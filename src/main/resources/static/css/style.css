@@ -1,17 +1,493 @@
-/* Custom CSS for Dream Kitchens Theme */
+/* ==============================================
+   KITCHEN GRANDE — DEEP NAVY LUXURY THEME
+   Inspired by Smallbone & Rolls Royce aesthetics
+   ============================================== */
 
-/* --- GENERAL & UTILITY --- */
+/* --- CSS VARIABLES --- */
 :root {
-    --primary-color: #262a42; 
-    --secondary-color: #3a352d; 
-    --success-color: #385139; 
-    --dark-color: #212529;
-    --light-color: #cad5e1;
-    --gold: #ffc107;
-    --gold-light: rgba(255, 193, 7, 0.15);
-    --gold-glow: rgba(255, 193, 7, 0.4);
-    --transition-smooth: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+    --navy:         #0d1b2a;
+    --navy-mid:     #132338;
+    --navy-light:   #1a2f47;
+    --gold:         #c9a84c;
+    --gold-light:   #e2c97e;
+    --gold-pale:    rgba(201, 168, 76, 0.12);
+    --gold-glow:    rgba(201, 168, 76, 0.4);
+    --cream:        #f5f0e8;
+    --cream-dark:   #ede6d6;
+    --text-muted-navy: rgba(255,255,255,0.55);
+    --transition-smooth: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    --primary-color: #0d1b2a;
+    --secondary-color: #c9a84c;
+    --dark-color: #0d1b2a;
+    --light-color: #f5f0e8;
 }
+
+/* =============================================
+   CUSTOM SCROLLBAR
+   ============================================= */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--navy); }
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--gold), var(--gold-light));
+    border-radius: 10px;
+}
+
+/* =============================================
+   SELECTION
+   ============================================= */
+::selection {
+    background: rgba(201, 168, 76, 0.25);
+    color: var(--navy);
+}
+
+/* =============================================
+   BASE BODY & TYPOGRAPHY
+   ============================================= */
+body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background-color: var(--cream);
+    color: var(--navy);
+    line-height: 1.75;
+    padding-top: 0;
+    scroll-behavior: smooth;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Georgia', serif;
+    letter-spacing: 0.5px;
+}
+
+/* =============================================
+   NAVBAR
+   ============================================= */
+#mainNav {
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 20px 0 !important;
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+#mainNav .container {
+    background: rgba(13, 27, 42, 0.55) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border: 1px solid rgba(201, 168, 76, 0.2) !important;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.2) !important;
+    padding: 12px 36px !important;
+    border-radius: 4px !important;
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+@supports (animation-timeline: scroll()) {
+    #mainNav {
+        animation: shrinkWrapper both linear;
+        animation-timeline: scroll(root);
+        animation-range: 0px 100px;
+    }
+    #mainNav .container {
+        animation: transformDock both linear;
+        animation-timeline: scroll(root);
+        animation-range: 0px 100px;
+    }
+}
+
+@keyframes shrinkWrapper {
+    to { padding: 10px 0 !important; }
+}
+
+@keyframes transformDock {
+    to {
+        background: rgba(13, 27, 42, 0.97) !important;
+        border: 1px solid rgba(201, 168, 76, 0.35) !important;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.5) !important;
+        padding: 8px 36px !important;
+        border-radius: 4px !important;
+    }
+}
+
+#mainNav .navbar-brand img {
+    height: 50px !important;
+    width: auto !important;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5)) !important;
+    transition: var(--transition-smooth) !important;
+}
+
+#mainNav .navbar-brand img:hover {
+    filter: drop-shadow(0 4px 12px rgba(201,168,76,0.4)) !important;
+    transform: translateY(-1px) !important;
+}
+
+#mainNav .nav-link {
+    color: rgba(245, 240, 232, 0.85) !important;
+    font-family: 'Georgia', serif;
+    font-size: 0.82rem !important;
+    font-weight: 400 !important;
+    letter-spacing: 2.5px !important;
+    text-transform: uppercase;
+    padding: 8px 16px !important;
+    transition: var(--transition-smooth);
+    position: relative;
+}
+
+#mainNav .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0px;
+    left: 16px;
+    width: 0;
+    height: 1px;
+    background: var(--gold);
+    transition: width 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+#mainNav .nav-link:hover {
+    color: var(--gold-light) !important;
+}
+
+#mainNav .nav-link:hover::after {
+    width: calc(100% - 32px);
+}
+
+#mainNav .dropdown-menu {
+    display: block;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    transform: translateY(8px);
+    background: var(--navy) !important;
+    border: 1px solid rgba(201,168,76,0.25) !important;
+    border-radius: 2px !important;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6) !important;
+    padding: 8px 0 !important;
+}
+
+#mainNav .dropdown-menu.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+#mainNav .dropdown-item {
+    color: rgba(245,240,232,0.75) !important;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 24px !important;
+    transition: all 0.25s ease;
+}
+
+#mainNav .dropdown-item:hover {
+    background: var(--gold-pale) !important;
+    color: var(--gold-light) !important;
+    padding-left: 30px !important;
+}
+
+/* =============================================
+   SECTIONS — Global background override
+   ============================================= */
+section.bg-light, section.bg-white {
+    background-color: var(--cream) !important;
+}
+
+/* =============================================
+   USP CARDS
+   ============================================= */
+.usp-card, .glass-card {
+    background: #ffffff !important;
+    border: 1px solid rgba(201,168,76,0.15) !important;
+    border-radius: 2px !important;
+    transition: var(--transition-smooth) !important;
+    box-shadow: 0 4px 20px rgba(13,27,42,0.06) !important;
+}
+
+.usp-card:hover, .glass-card.usp-card:hover {
+    transform: translateY(-8px) !important;
+    border-color: var(--gold) !important;
+    box-shadow: 0 20px 50px rgba(13,27,42,0.12) !important;
+    background-color: #fffdf8 !important;
+}
+
+.usp-card i {
+    transition: var(--transition-smooth);
+}
+
+.usp-card:hover i {
+    transform: scale(1.1);
+    filter: drop-shadow(0 4px 8px var(--gold-glow));
+}
+
+/* text-warning override to gold */
+.text-warning {
+    color: var(--gold) !important;
+}
+
+.bg-warning {
+    background-color: var(--gold) !important;
+}
+
+.btn-warning {
+    background-color: var(--gold) !important;
+    border-color: var(--gold) !important;
+    color: var(--navy) !important;
+}
+
+/* =============================================
+   BRAND INTRO CARD
+   ============================================= */
+.brand-intro-card {
+    border-top: 3px solid var(--gold) !important;
+    border-radius: 2px !important;
+    box-shadow: 0 15px 50px rgba(13,27,42,0.08) !important;
+    background: #ffffff !important;
+}
+
+/* =============================================
+   ENQUIRY SECTION
+   ============================================= */
+.enquiry-bg {
+    background: linear-gradient(rgba(13,27,42,0.92), rgba(13,27,42,0.92)), url('/images/island2.jpg') no-repeat center center !important;
+    background-size: cover !important;
+    background-attachment: fixed !important;
+    position: relative;
+    padding-top: 5rem !important;
+    padding-bottom: 5rem !important;
+}
+
+.enquiry-bg::before { display: none; }
+
+.enquiry-bg .container { position: relative; z-index: 2; }
+
+.enquiry-bg form {
+    background: rgba(255,255,255,0.97) !important;
+    border: 1px solid rgba(201,168,76,0.3) !important;
+    border-top: 3px solid var(--gold) !important;
+    border-radius: 2px !important;
+}
+
+/* =============================================
+   FORM CONTROLS
+   ============================================= */
+.form-control {
+    border: 1px solid rgba(13,27,42,0.2) !important;
+    border-radius: 2px !important;
+    padding: 12px 16px !important;
+    font-family: 'Georgia', serif;
+    transition: var(--transition-smooth);
+    background: #fdfbf7 !important;
+    color: var(--navy) !important;
+}
+
+.form-control:focus {
+    border-color: var(--gold) !important;
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.15) !important;
+    background: #fff !important;
+}
+
+/* =============================================
+   BUTTONS
+   ============================================= */
+.btn {
+    letter-spacing: 2px;
+    font-family: 'Georgia', serif;
+    transition: var(--transition-smooth) !important;
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px !important;
+}
+
+.btn::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -75%;
+    width: 50%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.5s ease;
+    pointer-events: none;
+}
+
+.btn:hover::after { left: 125%; }
+
+.btn-warning:hover {
+    background-color: var(--gold-light) !important;
+    border-color: var(--gold-light) !important;
+    transform: translateY(-3px) !important;
+    box-shadow: 0 12px 30px rgba(201,168,76,0.4) !important;
+}
+
+.btn-success {
+    background-color: var(--navy) !important;
+    border-color: var(--navy) !important;
+    color: var(--gold) !important;
+}
+
+.btn-success:hover {
+    background-color: var(--navy-light) !important;
+    transform: translateY(-3px) !important;
+    box-shadow: 0 12px 30px rgba(13,27,42,0.35) !important;
+    color: var(--gold-light) !important;
+}
+
+.btn-dark {
+    background-color: var(--navy) !important;
+    border-color: var(--navy) !important;
+    color: var(--gold) !important;
+}
+
+.btn-dark:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 12px 30px rgba(13,27,42,0.4) !important;
+    color: var(--gold-light) !important;
+}
+
+/* =============================================
+   DESIGN / PROJECT CARDS
+   ============================================= */
+.design-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px;
+    box-shadow: 0 4px 20px rgba(13,27,42,0.1);
+    transition: var(--transition-smooth);
+}
+
+.design-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 50px rgba(13,27,42,0.2);
+}
+
+.design-card img {
+    display: block;
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+}
+
+.design-card:hover img { transform: scale(1.06); }
+
+.design-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(13,27,42,0.85) 0%, rgba(13,27,42,0.2) 60%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.design-card:hover .design-overlay { opacity: 1; }
+
+.project-card {
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 4px 20px rgba(13,27,42,0.1);
+    transition: var(--transition-smooth);
+}
+
+.project-card img {
+    width: 100%; height: 250px;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+}
+
+.project-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 24px 50px rgba(13,27,42,0.2);
+}
+
+.project-card:hover img { transform: scale(1.07); }
+
+.project-card-info {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 16px;
+    color: white;
+    background: linear-gradient(to top, rgba(13,27,42,0.9), transparent);
+}
+
+/* =============================================
+   FOOTER
+   ============================================= */
+footer {
+    background-color: var(--navy) !important;
+    border-top: 1px solid rgba(201,168,76,0.2);
+}
+
+footer a {
+    transition: var(--transition-smooth);
+}
+
+footer a:hover {
+    color: var(--gold) !important;
+    text-shadow: 0 0 10px var(--gold-glow);
+}
+
+footer .fab, footer .fas {
+    transition: var(--transition-smooth);
+}
+
+footer a:hover .fab,
+footer a:hover .fas {
+    transform: scale(1.2) translateY(-2px);
+    color: var(--gold) !important;
+}
+
+/* =============================================
+   MISC UTILITY
+   ============================================= */
+.tracking-widest {
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    font-family: 'Georgia', serif;
+}
+
+.layout-card h4 { color: var(--navy) !important; }
+
+.testimonial-card {
+    border-left: 3px solid var(--gold) !important;
+}
+
+.whatsapp-pulse {
+    animation: pulse-gold 2s infinite;
+}
+
+@keyframes pulse-gold {
+    0%   { box-shadow: 0 0 0 0 rgba(201,168,76,0.5); }
+    70%  { box-shadow: 0 0 0 10px rgba(201,168,76,0); }
+    100% { box-shadow: 0 0 0 0 rgba(201,168,76,0); }
+}
+
+@keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(201,168,76,0.4); }
+    70%  { box-shadow: 0 0 0 10px rgba(201,168,76,0); }
+    100% { box-shadow: 0 0 0 0 rgba(201,168,76,0); }
+}
+
+.animated-cta {
+    transition: var(--transition-smooth);
+}
+
+.animated-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25) !important;
+}
+
+#load-designs-btn {
+    transition: var(--transition-smooth);
+    letter-spacing: 2px;
+}
+
+#load-designs-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(201,168,76,0.3);
+}
+
 
 /* =============================================
    CUSTOM SCROLLBAR
