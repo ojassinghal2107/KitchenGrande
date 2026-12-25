@@ -1041,5 +1041,455 @@
             el.addEventListener('mouseleave', () => { ring.style.transform = 'scale(1)'; ring.style.borderColor = 'rgba(201,168,76,0.5)'; });
         });
     </script>
+
+    <!-- ============ CHATBOT ============ -->
+    <style>
+        /* CHAT BUTTON */
+        #kg-chat-btn {
+            position: fixed;
+            bottom: 100px;
+            right: 32px;
+            width: 54px; height: 54px;
+            background: var(--navy, #0a1628);
+            border: 1px solid rgba(201,168,76,0.5);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(10,22,40,0.4);
+        }
+        #kg-chat-btn:hover {
+            background: #c9a84c;
+            border-color: #c9a84c;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(201,168,76,0.4);
+        }
+        #kg-chat-btn i { color: #c9a84c; font-size: 1.2rem; transition: color 0.3s ease; }
+        #kg-chat-btn:hover i { color: #0a1628; }
+        #kg-chat-btn .chat-badge {
+            position: absolute;
+            top: -4px; right: -4px;
+            width: 16px; height: 16px;
+            background: #c9a84c;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            animation: badgePulse 2s infinite;
+        }
+        @keyframes badgePulse {
+            0%,100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* CHAT WINDOW */
+        #kg-chat-window {
+            position: fixed;
+            bottom: 168px; right: 32px;
+            width: 340px;
+            background: #0a1628;
+            border: 1px solid rgba(201,168,76,0.25);
+            border-radius: 2px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            z-index: 1001;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+        }
+        #kg-chat-window.open { display: flex; animation: chatOpen 0.3s ease; }
+        @keyframes chatOpen {
+            from { opacity:0; transform: translateY(16px) scale(0.97); }
+            to   { opacity:1; transform: translateY(0) scale(1); }
+        }
+
+        /* HEADER */
+        .kg-chat-header {
+            background: linear-gradient(135deg, #0a1628, #132338);
+            border-bottom: 1px solid rgba(201,168,76,0.2);
+            padding: 16px 20px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .kg-chat-header-info { display: flex; align-items: center; gap: 12px; }
+        .kg-chat-avatar {
+            width: 36px; height: 36px;
+            background: rgba(201,168,76,0.15);
+            border: 1px solid rgba(201,168,76,0.3);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .kg-chat-avatar i { color: #c9a84c; font-size: 0.9rem; }
+        .kg-chat-name { font-size: 0.78rem; font-weight: 600; letter-spacing: 1.5px; color: #f5f0e8; }
+        .kg-chat-status { font-size: 0.6rem; letter-spacing: 1px; color: #c9a84c; opacity: 0.7; }
+        .kg-chat-close {
+            background: none; border: none; cursor: pointer;
+            color: rgba(245,240,232,0.4); font-size: 1rem;
+            transition: color 0.2s;
+            padding: 0;
+        }
+        .kg-chat-close:hover { color: #c9a84c; }
+
+        /* MESSAGES */
+        .kg-chat-messages {
+            padding: 16px;
+            height: 300px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(201,168,76,0.3) transparent;
+        }
+        .kg-chat-messages::-webkit-scrollbar { width: 4px; }
+        .kg-chat-messages::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 4px; }
+
+        .kg-msg {
+            max-width: 85%;
+            padding: 10px 14px;
+            font-size: 0.78rem;
+            line-height: 1.6;
+            letter-spacing: 0.2px;
+            border-radius: 2px;
+        }
+        .kg-msg.bot {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(201,168,76,0.12);
+            color: rgba(245,240,232,0.8);
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+        }
+        .kg-msg.user {
+            background: rgba(201,168,76,0.15);
+            border: 1px solid rgba(201,168,76,0.25);
+            color: #e2c97e;
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+        .kg-msg a { color: #c9a84c; text-decoration: none; border-bottom: 1px solid rgba(201,168,76,0.4); }
+        .kg-msg a:hover { color: #e2c97e; }
+
+        /* QUICK REPLIES */
+        .kg-quick-replies {
+            padding: 0 16px 12px;
+            display: flex; flex-wrap: wrap; gap: 6px;
+        }
+        .kg-quick-btn {
+            background: transparent;
+            border: 1px solid rgba(201,168,76,0.25);
+            color: rgba(245,240,232,0.6);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.65rem;
+            letter-spacing: 1px;
+            padding: 6px 12px;
+            cursor: pointer;
+            border-radius: 2px;
+            transition: all 0.25s ease;
+        }
+        .kg-quick-btn:hover { background: rgba(201,168,76,0.1); border-color: #c9a84c; color: #c9a84c; }
+
+        /* INPUT */
+        .kg-chat-input-wrap {
+            padding: 12px 16px;
+            border-top: 1px solid rgba(201,168,76,0.12);
+            display: flex; gap: 8px; align-items: center;
+        }
+        #kg-chat-input {
+            flex: 1;
+            background: rgba(255,255,255,0.04);
+            border: none;
+            border-bottom: 1px solid rgba(201,168,76,0.25);
+            color: #f5f0e8;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.78rem;
+            padding: 8px 4px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+        #kg-chat-input:focus { border-bottom-color: #c9a84c; }
+        #kg-chat-input::placeholder { color: rgba(245,240,232,0.25); }
+        #kg-chat-send {
+            background: transparent;
+            border: 1px solid rgba(201,168,76,0.3);
+            width: 32px; height: 32px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            border-radius: 2px;
+            color: #c9a84c;
+            transition: all 0.25s ease;
+            flex-shrink: 0;
+        }
+        #kg-chat-send:hover { background: #c9a84c; color: #0a1628; }
+
+        /* TYPING INDICATOR */
+        .kg-typing { display: flex; gap: 4px; align-items: center; padding: 10px 14px; }
+        .kg-typing span {
+            width: 5px; height: 5px;
+            background: rgba(201,168,76,0.5);
+            border-radius: 50%;
+            animation: typingDot 1.2s infinite;
+        }
+        .kg-typing span:nth-child(2) { animation-delay: 0.2s; }
+        .kg-typing span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typingDot {
+            0%,60%,100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-5px); opacity: 1; }
+        }
+    </style>
+
+    <!-- CHAT BUTTON -->
+    <button id="kg-chat-btn" title="Chat with us">
+        <div class="chat-badge"></div>
+        <i class="fas fa-comment-dots"></i>
+    </button>
+
+    <!-- CHAT WINDOW -->
+    <div id="kg-chat-window">
+        <div class="kg-chat-header">
+            <div class="kg-chat-header-info">
+                <div class="kg-chat-avatar"><i class="fas fa-gem"></i></div>
+                <div>
+                    <div class="kg-chat-name">Kitchen Grande</div>
+                    <div class="kg-chat-status">● Online</div>
+                </div>
+            </div>
+            <button class="kg-chat-close" id="kg-chat-close"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="kg-chat-messages" id="kg-chat-messages"></div>
+        <div class="kg-quick-replies" id="kg-quick-replies"></div>
+        <div class="kg-chat-input-wrap">
+            <input type="text" id="kg-chat-input" placeholder="Type a message...">
+            <button id="kg-chat-send"><i class="fas fa-paper-plane" style="font-size:0.7rem;"></i></button>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        const responses = [
+            {
+                keywords: ['hello','hi','hey','helo','hii','namaste','namaskar'],
+                text: "Hello! 👋 Welcome to Kitchen Grande. I'm here to help you explore our premium modular kitchens and wardrobes. What would you like to know?",
+                quick: ['Kitchens', 'Wardrobes', 'Contact Us', 'Location']
+            },
+            {
+                keywords: ['kitchen','modular kitchen','kitchen design','l shape','u shape','island','parallel'],
+                text: "We offer stunning modular kitchens — L-Shaped, U-Shaped, Island, and Parallel configurations. Each is crafted with German hardware and premium finishes. Would you like to explore our gallery or book a consultation?",
+                quick: ['View Gallery', 'Book Consultation', 'Contact Us']
+            },
+            {
+                keywords: ['wardrobe','almirah','closet','walk-in','sliding','hinged'],
+                text: "Our wardrobe range includes Sliding, Sliding Folding, Classic Hinged, and Walk-in Luxury configurations — all with soft-close German mechanisms and sensor lighting options.",
+                quick: ['View Wardrobes', 'Book Consultation', 'Contact Us']
+            },
+            {
+                keywords: ['price','cost','rate','kitna','budget','pricing','quote','estimate'],
+                text: "Pricing depends on the design, size, and materials selected. We offer competitive packages tailored to your budget. For an accurate quote, our team can visit your site for free! 📐",
+                quick: ['Get a Quote', 'Contact Us', 'WhatsApp Us']
+            },
+            {
+                keywords: ['contact','phone','number','call','reach','connect'],
+                text: "You can reach us at:\n📞 +91 98936 51950\n📞 +91 78699 51950\n\nOr chat with us on WhatsApp — we typically reply within minutes!",
+                quick: ['WhatsApp Us', 'Location', 'Book Consultation']
+            },
+            {
+                keywords: ['whatsapp','wa','chat'],
+                text: "Click below to start a WhatsApp chat with our design team — they'll guide you through everything! 💬",
+                quick: ['Open WhatsApp', 'Contact Us']
+            },
+            {
+                keywords: ['location','address','where','showroom','experience','center','centre','raipur','civil lines'],
+                text: "Our Experience Centre is at:\n📍 48/726, 1st Floor, Narang House,\nOpp. PWD Office, Civil Lines,\nRaipur, Chhattisgarh 492001\n\nCome visit us — explore premium finishes and smart automation in person!",
+                quick: ['Get Directions', 'Contact Us', 'Book Consultation']
+            },
+            {
+                keywords: ['warranty','guarantee','durability','quality'],
+                text: "Every Kitchen Grande installation comes with a comprehensive 5-Year Warranty — covering materials and workmanship. Zero hidden costs, complete peace of mind. 🛡️",
+                quick: ['Know More', 'Contact Us']
+            },
+            {
+                keywords: ['timing','time','hours','open','close','when'],
+                text: "Our showroom is open:\n🕐 Monday – Saturday: 10:00 AM – 7:00 PM\n📅 Sunday: By appointment only\n\nFeel free to call ahead — we love hosting guests!",
+                quick: ['Contact Us', 'Location']
+            },
+            {
+                keywords: ['gallery','view','project','portfolio','work','design'],
+                text: "Explore our project gallery to see real installations from homes across Raipur. Kitchens, wardrobes, and walk-in closets — all crafted by our team.",
+                quick: ['View Gallery', 'Contact Us']
+            },
+            {
+                keywords: ['consult','consultation','visit','appointment','book','free'],
+                text: "We offer a FREE site visit and 3D design render for your project — no commitment required! Our designer will come to your home at a time convenient for you. 🏠",
+                quick: ['Book Now', 'WhatsApp Us', 'Contact Us']
+            },
+            {
+                keywords: ['book','book now','book consultation','booking'],
+                text: "Great! To book your free consultation, simply WhatsApp us or call — and we'll set up a site visit at your convenience.",
+                quick: ['WhatsApp Us', 'Call Us']
+            },
+            {
+                keywords: ['get directions','directions','map','navigate'],
+                text: "Here's our location on Google Maps 🗺️",
+                link: { text: 'Open in Google Maps', url: 'https://www.google.com/maps/search/?api=1&query=Kitchen+Grande+Raipur' },
+                quick: ['Contact Us']
+            },
+            {
+                keywords: ['open whatsapp','whatsapp us'],
+                text: "Tap below to open WhatsApp and chat with our team directly! 👇",
+                link: { text: 'Chat on WhatsApp', url: 'https://wa.me/917869951950' },
+                quick: ['Contact Us', 'Location']
+            },
+            {
+                keywords: ['call us','call'],
+                text: "You can call us directly:\n📞 +91 98936 51950\n📞 +91 78699 51950\n\nWe're available Mon–Sat, 10 AM – 7 PM.",
+                quick: ['WhatsApp Us', 'Location']
+            },
+            {
+                keywords: ['view gallery','gallery link'],
+                text: "Explore our full gallery of real installations — kitchens and wardrobes crafted for homes across Raipur.",
+                link: { text: 'Open Gallery', url: 'projects.html' },
+                quick: ['Contact Us', 'Book Consultation']
+            },
+            {
+                keywords: ['view wardrobes','wardrobe collection'],
+                text: "Discover our wardrobe range — from space-saving sliding systems to luxurious walk-in closets.",
+                link: { text: 'Explore Wardrobes', url: 'wardrobes.html' },
+                quick: ['Contact Us', 'Book Consultation']
+            },
+            {
+                keywords: ['get a quote','quote','estimate price'],
+                text: "For a personalised quote, our team needs to assess your space. Book a free site visit and get an accurate estimate within 24 hours!",
+                quick: ['WhatsApp Us', 'Book Consultation', 'Call Us']
+            },
+            {
+                keywords: ['know more','more info','tell me more','details'],
+                text: "Kitchen Grande is Raipur's premier modular kitchen and wardrobe brand — trusted by 500+ homeowners. We combine German engineering with bespoke design for spaces that last a lifetime.",
+                quick: ['Contact Us', 'View Gallery', 'Book Consultation']
+            },
+            {
+                keywords: ['thank','thanks','thankyou','thank you','shukriya','dhanyawad'],
+                text: "You're most welcome! 😊 It's our pleasure to assist. Feel free to reach out anytime — we'd love to transform your space.",
+                quick: ['Contact Us', 'View Gallery']
+            },
+            {
+                keywords: ['bye','goodbye','ok bye','tata','ok thanks'],
+                text: "Goodbye! 👋 Visit us at our Experience Centre whenever you're ready. We look forward to crafting your dream space!",
+                quick: ['Contact Us']
+            }
+        ];
+
+        const defaultResponse = {
+            text: "I'm not sure about that — but our team will have the perfect answer! You can reach us directly:",
+            quick: ['Contact Us', 'WhatsApp Us', 'Location', 'Book Consultation']
+        };
+
+        const quickActions = {
+            'Kitchens':           () => sendBot(getBotResponse('kitchen')),
+            'Wardrobes':          () => sendBot(getBotResponse('wardrobe')),
+            'Contact Us':         () => sendBot(getBotResponse('contact')),
+            'Location':           () => sendBot(getBotResponse('location')),
+            'WhatsApp Us':        () => sendBot(getBotResponse('open whatsapp')),
+            'Call Us':            () => sendBot(getBotResponse('call us')),
+            'View Gallery':       () => sendBot(getBotResponse('view gallery')),
+            'View Wardrobes':     () => sendBot(getBotResponse('view wardrobes')),
+            'Book Consultation':  () => sendBot(getBotResponse('consult')),
+            'Book Now':           () => sendBot(getBotResponse('consult')),
+            'Get a Quote':        () => sendBot(getBotResponse('get a quote')),
+            'Get Directions':     () => sendBot(getBotResponse('get directions')),
+            'Open WhatsApp':      () => sendBot(getBotResponse('open whatsapp')),
+            'Know More':          () => sendBot(getBotResponse('know more')),
+        };
+
+        const msgBox   = document.getElementById('kg-chat-messages');
+        const input    = document.getElementById('kg-chat-input');
+        const sendBtn  = document.getElementById('kg-chat-send');
+        const chatWin  = document.getElementById('kg-chat-window');
+        const chatBtn  = document.getElementById('kg-chat-btn');
+        const closeBtn = document.getElementById('kg-chat-close');
+        const qrBox    = document.getElementById('kg-quick-replies');
+        let opened = false;
+
+        chatBtn.addEventListener('click', () => {
+            chatWin.classList.toggle('open');
+            if (!opened) {
+                opened = true;
+                setTimeout(() => sendBot(getBotResponse('hello')), 400);
+            }
+        });
+        closeBtn.addEventListener('click', () => chatWin.classList.remove('open'));
+
+        sendBtn.addEventListener('click', handleSend);
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') handleSend(); });
+
+        function handleSend() {
+            const text = input.value.trim();
+            if (!text) return;
+            addMsg(text, 'user');
+            input.value = '';
+            qrBox.innerHTML = '';
+            showTyping();
+            setTimeout(() => {
+                removeTyping();
+                sendBot(getBotResponse(text.toLowerCase()));
+            }, 800);
+        }
+
+        function getBotResponse(text) {
+            for (const r of responses) {
+                if (r.keywords.some(k => text.includes(k))) return r;
+            }
+            return defaultResponse;
+        }
+
+        function sendBot(r) {
+            addMsg(r.text, 'bot', r.link);
+            renderQuickReplies(r.quick || []);
+        }
+
+        function addMsg(text, type, link) {
+            const div = document.createElement('div');
+            div.className = 'kg-msg ' + type;
+            // Convert newlines to <br>
+            let html = text.replace(/\n/g, '<br>');
+            if (link) {
+                html += `<br><br><a href="${link.url}" target="_blank">${link.text} →</a>`;
+            }
+            div.innerHTML = html;
+            msgBox.appendChild(div);
+            msgBox.scrollTop = msgBox.scrollHeight;
+        }
+
+        function renderQuickReplies(items) {
+            qrBox.innerHTML = '';
+            items.forEach(label => {
+                const btn = document.createElement('button');
+                btn.className = 'kg-quick-btn';
+                btn.textContent = label;
+                btn.addEventListener('click', () => {
+                    addMsg(label, 'user');
+                    qrBox.innerHTML = '';
+                    showTyping();
+                    setTimeout(() => {
+                        removeTyping();
+                        if (quickActions[label]) quickActions[label]();
+                        else sendBot(getBotResponse(label.toLowerCase()));
+                    }, 700);
+                });
+                qrBox.appendChild(btn);
+            });
+        }
+
+        function showTyping() {
+            const div = document.createElement('div');
+            div.className = 'kg-msg bot';
+            div.id = 'kg-typing';
+            div.innerHTML = '<div class="kg-typing"><span></span><span></span><span></span></div>';
+            msgBox.appendChild(div);
+            msgBox.scrollTop = msgBox.scrollHeight;
+        }
+
+        function removeTyping() {
+            const t = document.getElementById('kg-typing');
+            if (t) t.remove();
+        }
+    })();
+    </script>
 </body>
 </html>
