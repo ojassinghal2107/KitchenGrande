@@ -1042,8 +1042,354 @@
         });
     </script>
 
-    <!-- ============ CHATBOT ============ -->
+    <!-- ============ CHATBOT — GUIDED FLOW ============ -->
     <style>
+        #kg-chat-btn {
+            position: fixed; bottom: 100px; right: 32px;
+            width: 54px; height: 54px;
+            background: #0a1628;
+            border: 1px solid rgba(201,168,76,0.5);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 1000;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(10,22,40,0.4);
+        }
+        #kg-chat-btn:hover { background: #c9a84c; border-color: #c9a84c; transform: translateY(-3px); }
+        #kg-chat-btn i { color: #c9a84c; font-size: 1.2rem; transition: color 0.3s ease; }
+        #kg-chat-btn:hover i { color: #0a1628; }
+        .chat-badge {
+            position: absolute; top: -4px; right: -4px;
+            width: 14px; height: 14px;
+            background: #c9a84c; border-radius: 50%; border: 2px solid #fff;
+            animation: badgePulse 2s infinite;
+        }
+        @keyframes badgePulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.3)} }
+
+        #kg-chat-window {
+            position: fixed; bottom: 168px; right: 32px;
+            width: 320px;
+            background: #0a1628;
+            border: 1px solid rgba(201,168,76,0.25);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            z-index: 1001;
+            display: none; flex-direction: column;
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+            border-radius: 2px;
+        }
+        #kg-chat-window.open { display: flex; animation: chatOpen 0.3s ease; }
+        @keyframes chatOpen { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+        .kg-header {
+            background: linear-gradient(135deg,#0a1628,#132338);
+            border-bottom: 1px solid rgba(201,168,76,0.2);
+            padding: 14px 18px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .kg-header-left { display: flex; align-items: center; gap: 10px; }
+        .kg-avatar {
+            width: 34px; height: 34px;
+            background: rgba(201,168,76,0.12);
+            border: 1px solid rgba(201,168,76,0.3);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .kg-avatar i { color: #c9a84c; font-size: 0.85rem; }
+        .kg-name { font-size: 0.75rem; font-weight: 600; letter-spacing: 1.5px; color: #f5f0e8; }
+        .kg-status { font-size: 0.58rem; letter-spacing: 1px; color: #c9a84c; opacity: 0.75; }
+        .kg-close { background:none; border:none; cursor:pointer; color:rgba(245,240,232,0.4); font-size:0.9rem; padding:0; transition:color 0.2s; }
+        .kg-close:hover { color:#c9a84c; }
+
+        .kg-messages {
+            padding: 14px; height: 280px;
+            overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+            scrollbar-width: thin; scrollbar-color: rgba(201,168,76,0.3) transparent;
+        }
+        .kg-messages::-webkit-scrollbar { width: 3px; }
+        .kg-messages::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 4px; }
+
+        .kg-msg-bot, .kg-msg-user {
+            max-width: 88%; padding: 10px 13px;
+            font-size: 0.76rem; line-height: 1.65; border-radius: 2px;
+        }
+        .kg-msg-bot {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(201,168,76,0.12);
+            color: rgba(245,240,232,0.82);
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+        }
+        .kg-msg-user {
+            background: rgba(201,168,76,0.14);
+            border: 1px solid rgba(201,168,76,0.28);
+            color: #e2c97e;
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+
+        .kg-options {
+            padding: 10px 14px 14px;
+            display: flex; flex-direction: column; gap: 7px;
+        }
+        .kg-opt-btn {
+            background: transparent;
+            border: 1px solid rgba(201,168,76,0.22);
+            color: rgba(245,240,232,0.65);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.72rem; letter-spacing: 0.8px;
+            padding: 10px 14px; text-align: left;
+            cursor: pointer; border-radius: 2px;
+            transition: all 0.25s ease;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .kg-opt-btn:hover { background: rgba(201,168,76,0.1); border-color: #c9a84c; color: #c9a84c; }
+        .kg-opt-btn i { color: #c9a84c; font-size: 0.75rem; width: 14px; flex-shrink: 0; }
+
+        .kg-typing-wrap { padding: 10px 14px; }
+        .kg-typing { display: flex; gap: 4px; align-items: center; }
+        .kg-typing span {
+            width: 5px; height: 5px; background: rgba(201,168,76,0.5);
+            border-radius: 50%; animation: typeDot 1.2s infinite;
+        }
+        .kg-typing span:nth-child(2){animation-delay:.2s}
+        .kg-typing span:nth-child(3){animation-delay:.4s}
+        @keyframes typeDot { 0%,60%,100%{transform:translateY(0);opacity:0.4} 30%{transform:translateY(-5px);opacity:1} }
+
+        .kg-action-row {
+            padding: 0 14px 14px;
+            display: flex; gap: 8px;
+        }
+        .kg-action-btn {
+            flex: 1; padding: 12px 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.65rem; font-weight: 600;
+            letter-spacing: 1.5px; text-transform: uppercase;
+            text-decoration: none; text-align: center;
+            border-radius: 2px; cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .kg-action-btn.primary {
+            background: #c9a84c; color: #0a1628; border: 1px solid #c9a84c;
+        }
+        .kg-action-btn.primary:hover { background: #e2c97e; border-color: #e2c97e; }
+        .kg-action-btn.secondary {
+            background: transparent; color: #c9a84c; border: 1px solid rgba(201,168,76,0.4);
+        }
+        .kg-action-btn.secondary:hover { background: rgba(201,168,76,0.1); }
+        .kg-restart {
+            padding: 0 14px 14px; text-align: center;
+        }
+        .kg-restart-btn {
+            background: none; border: none; cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.6rem; letter-spacing: 2px; text-transform: uppercase;
+            color: rgba(245,240,232,0.25);
+            transition: color 0.2s ease;
+        }
+        .kg-restart-btn:hover { color: rgba(201,168,76,0.6); }
+    </style>
+
+    <button id="kg-chat-btn" title="Chat with us">
+        <div class="chat-badge"></div>
+        <i class="fas fa-comment-dots"></i>
+    </button>
+
+    <div id="kg-chat-window">
+        <div class="kg-header">
+            <div class="kg-header-left">
+                <div class="kg-avatar"><i class="fas fa-gem"></i></div>
+                <div>
+                    <div class="kg-name">Kitchen Grande</div>
+                    <div class="kg-status">● We're online</div>
+                </div>
+            </div>
+            <button class="kg-close" id="kg-close"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="kg-messages" id="kg-messages"></div>
+        <div id="kg-options"></div>
+    </div>
+
+    <script>
+    (function(){
+        const FLOW = {
+            start: {
+                bot: "Hello! 👋 Welcome to Kitchen Grande.\n\nWhat are you looking to get done?",
+                options: [
+                    { icon: 'fa-utensils',    label: 'Modular Kitchen',   next: 'kitchen' },
+                    { icon: 'fa-door-closed', label: 'Wardrobe',          next: 'wardrobe' },
+                    { icon: 'fa-question-circle', label: 'Just exploring', next: 'explore' }
+                ]
+            },
+            kitchen: {
+                bot: "Great choice! 🍳 Which kitchen layout interests you?",
+                options: [
+                    { icon: 'fa-angle-right', label: 'L-Shaped',    next: 'budget' },
+                    { icon: 'fa-angle-right', label: 'U-Shaped',    next: 'budget' },
+                    { icon: 'fa-angle-right', label: 'Island',      next: 'budget' },
+                    { icon: 'fa-angle-right', label: 'Parallel',    next: 'budget' },
+                    { icon: 'fa-angle-right', label: 'Not sure yet', next: 'budget' }
+                ]
+            },
+            wardrobe: {
+                bot: "Wonderful! 🚪 What type of wardrobe are you considering?",
+                options: [
+                    { icon: 'fa-angle-right', label: 'Sliding Wardrobe',    next: 'budget' },
+                    { icon: 'fa-angle-right', label: 'Hinged Wardrobe',     next: 'budget' },
+                    { icon: 'fa-angle-right', label: 'Walk-in Closet',      next: 'budget' },
+                    { icon: 'fa-angle-right', label: 'Not sure yet',        next: 'budget' }
+                ]
+            },
+            explore: {
+                bot: "No worries! We're here to help you discover the possibilities. 😊\n\nWhat would you like to know more about?",
+                options: [
+                    { icon: 'fa-images',     label: 'View our gallery',    next: 'gallery_link' },
+                    { icon: 'fa-shield-alt', label: 'Quality & Warranty',  next: 'quality' },
+                    { icon: 'fa-map-marker-alt', label: 'Visit our showroom', next: 'location' }
+                ]
+            },
+            budget: {
+                bot: "Perfect! What's your approximate budget range?",
+                options: [
+                    { icon: 'fa-rupee-sign', label: 'Under ₹2 Lakhs',      next: 'timeline' },
+                    { icon: 'fa-rupee-sign', label: '₹2 – ₹5 Lakhs',       next: 'timeline' },
+                    { icon: 'fa-rupee-sign', label: '₹5 – ₹10 Lakhs',      next: 'timeline' },
+                    { icon: 'fa-rupee-sign', label: 'Above ₹10 Lakhs',     next: 'timeline' },
+                    { icon: 'fa-angle-right', label: 'Prefer not to say',  next: 'timeline' }
+                ]
+            },
+            timeline: {
+                bot: "When are you planning to start your project?",
+                options: [
+                    { icon: 'fa-calendar-check', label: 'Immediately',          next: 'connect' },
+                    { icon: 'fa-calendar',       label: 'Within 1–3 months',    next: 'connect' },
+                    { icon: 'fa-calendar-alt',   label: 'In 3–6 months',        next: 'connect' },
+                    { icon: 'fa-clock',          label: 'Just planning for now', next: 'connect' }
+                ]
+            },
+            connect: {
+                bot: "Excellent! 🎉 Our design team would love to help you create your dream space.\n\nBook a FREE site visit — we'll come to your home and give you a 3D design render at no cost!",
+                action: true
+            },
+            gallery_link: {
+                bot: "Here's our project gallery — explore real kitchens and wardrobes we've delivered across Raipur. 🏠",
+                link: { label: '🖼️ Open Gallery', url: 'projects.html' },
+                options: [
+                    { icon: 'fa-comments', label: 'I want a consultation', next: 'connect' },
+                    { icon: 'fa-home',     label: 'Go back to start',       next: 'start' }
+                ]
+            },
+            quality: {
+                bot: "Every Kitchen Grande installation comes with:\n\n🛡️ 5-Year comprehensive warranty\n🔩 German soft-close hardware\n🌳 BWP Marine Grade plywood\n✅ Zero hidden costs",
+                options: [
+                    { icon: 'fa-comments', label: 'Book a consultation', next: 'connect' },
+                    { icon: 'fa-home',     label: 'Back to start',       next: 'start' }
+                ]
+            },
+            location: {
+                bot: "📍 Visit us at:\n\n48/726, 1st Floor, Narang House,\nOpp. PWD Office, Civil Lines,\nRaipur, CG 492001\n\nOpen Mon–Sat: 10 AM – 7 PM",
+                link: { label: '🗺️ Get Directions', url: 'https://www.google.com/maps/search/?api=1&query=Kitchen+Grande+Raipur' },
+                options: [
+                    { icon: 'fa-comments', label: 'Book a consultation', next: 'connect' },
+                    { icon: 'fa-home',     label: 'Back to start',       next: 'start' }
+                ]
+            }
+        };
+
+        const msgBox  = document.getElementById('kg-messages');
+        const optBox  = document.getElementById('kg-options');
+        const chatWin = document.getElementById('kg-chat-window');
+        const chatBtn = document.getElementById('kg-chat-btn');
+        const closeBtn= document.getElementById('kg-close');
+        let started = false;
+
+        chatBtn.addEventListener('click', () => {
+            chatWin.classList.toggle('open');
+            if (!started) { started = true; setTimeout(() => goTo('start'), 300); }
+        });
+        closeBtn.addEventListener('click', () => chatWin.classList.remove('open'));
+
+        function goTo(key, userLabel) {
+            const step = FLOW[key];
+            if (!step) return;
+
+            optBox.innerHTML = '';
+
+            if (userLabel) addMsg(userLabel, 'user');
+
+            showTyping();
+            setTimeout(() => {
+                removeTyping();
+                addMsg(step.bot, 'bot');
+
+                if (step.link) {
+                    const row = document.createElement('div');
+                    row.className = 'kg-action-row';
+                    row.innerHTML = `<a href="${step.link.url}" target="${step.link.url.startsWith('http') ? '_blank' : '_self'}" class="kg-action-btn primary">${step.link.label}</a>`;
+                    optBox.appendChild(row);
+                }
+
+                if (step.action) {
+                    const row = document.createElement('div');
+                    row.className = 'kg-action-row';
+                    row.innerHTML = `
+                        <a href="#enquiryForm" class="kg-action-btn primary" onclick="document.getElementById('kg-chat-window').classList.remove('open'); setTimeout(()=>document.querySelector('[name=name]').focus(),400);">📋 Fill Enquiry Form</a>
+                        <a href="https://wa.me/917869951950" target="_blank" class="kg-action-btn secondary">💬 WhatsApp</a>
+                    `;
+                    optBox.appendChild(row);
+
+                    const restart = document.createElement('div');
+                    restart.className = 'kg-restart';
+                    restart.innerHTML = `<button class="kg-restart-btn" onclick="restartChat()">↩ Start over</button>`;
+                    optBox.appendChild(restart);
+                    return;
+                }
+
+                if (step.options) {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'kg-options';
+                    step.options.forEach(opt => {
+                        const btn = document.createElement('button');
+                        btn.className = 'kg-opt-btn';
+                        btn.innerHTML = `<i class="fas ${opt.icon}"></i>${opt.label}`;
+                        btn.addEventListener('click', () => goTo(opt.next, opt.label));
+                        wrap.appendChild(btn);
+                    });
+                    optBox.appendChild(wrap);
+                }
+            }, 750);
+        }
+
+        window.restartChat = function() {
+            msgBox.innerHTML = '';
+            optBox.innerHTML = '';
+            setTimeout(() => goTo('start'), 200);
+        };
+
+        function addMsg(text, type) {
+            const div = document.createElement('div');
+            div.className = type === 'bot' ? 'kg-msg-bot' : 'kg-msg-user';
+            div.innerHTML = text.replace(/\n/g, '<br>');
+            msgBox.appendChild(div);
+            msgBox.scrollTop = msgBox.scrollHeight;
+        }
+
+        function showTyping() {
+            const d = document.createElement('div');
+            d.className = 'kg-typing-wrap'; d.id = 'kg-typing';
+            d.innerHTML = '<div class="kg-typing"><span></span><span></span><span></span></div>';
+            msgBox.appendChild(d);
+            msgBox.scrollTop = msgBox.scrollHeight;
+        }
+
+        function removeTyping() {
+            const t = document.getElementById('kg-typing');
+            if (t) t.remove();
+        }
+    })();
+    </script>
+</body>
+</html>
         /* CHAT BUTTON */
         #kg-chat-btn {
             position: fixed;
