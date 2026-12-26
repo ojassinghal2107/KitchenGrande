@@ -94,6 +94,12 @@
         .btn-reveal:hover { color:var(--gold); }
         .btn-reveal:hover::before { transform:scaleX(1); }
 
+        /* DESIGN CARD OVERRIDES for luxury theme */
+        .design-card { border:1px solid rgba(201,168,76,0.12) !important; border-radius:2px !important; }
+        .design-card img { height:260px; }
+        .design-overlay { background:linear-gradient(to top,rgba(10,22,40,0.9) 0%,rgba(10,22,40,0.2) 60%,transparent 100%) !important; }
+        .design-overlay .badge { background:var(--gold) !important; color:var(--navy) !important; font-family:'Montserrat',sans-serif; font-size:0.6rem; letter-spacing:2px; }
+
         /* CTA SECTION */
         .cta-section { position:relative; background:var(--navy); overflow:hidden; padding:120px 0; }
         .cta-section::before { content:''; position:absolute; inset:0; background:url('/images/modern.jpg') center/cover no-repeat; opacity:0.05; }
@@ -273,8 +279,7 @@
                     Reveal All Designs <i class="fas fa-arrow-right" style="font-size:0.65rem;"></i>
                 </button>
             </div>
-            <div class="row g-4 mt-4" id="design-cards-container"></div>
-        </div>
+            <div class="row g-4 mt-4" id="design-cards-container"></div>        </div>
     </section>
 
     <!-- CTA -->
